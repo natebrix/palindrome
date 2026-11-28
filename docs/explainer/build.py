@@ -150,7 +150,7 @@ once_letters = sum(len(k) for k in count)
 assert once_letters == 488137
 
 # ---------------------------------------------------------------- the funnel
-LB, UB = 814402, 814403
+LB, UB = 814403, 814403
 rows = [
     ("ub", "Meertens&rsquo;s 2018 sentence", 4836010),
     ("lb", "Each phrase once, nothing else", 488137),
@@ -164,12 +164,15 @@ rows = [
     ("lb", "Solver&rsquo;s own cuts at the root", 814402),
     ("ub", "Gurobi&rsquo;s root heuristics, first job", 814419),
     ("ub", "Gurobi&rsquo;s root heuristics, second job", 814403),
+    ("lb", "Even lengths apart from odd, then the solvers&rsquo; cuts", 814403),
 ]
 DEC = 7.0
 
 
 def pos(kind, v):
     d = (UB - v) if kind == "lb" else (v - LB)
+    if d == 0:
+        return 50.0, 0
     off = 3 + math.log10(d) / DEC * 45
     return 50 - off if kind == "lb" else 50 + off, d
 
@@ -178,17 +181,20 @@ funnel = []
 for kind, label, v in rows:
     p, d = pos(kind, v)
     lo, hi = (p, 50 - 3) if kind == "lb" else (50 + 3, p)
-    word = "below the best sentence" if kind == "lb" else "above the bound"
+    word = f"{n(d)} below the answer" if kind == "lb" else f"{n(d)} above the answer"
+    stem = f'<span class="fstem" style="left:{lo:.2f}%;width:{hi - lo:.2f}%"></span>'
+    if d == 0:
+        word, stem = "the answer", ""
     funnel.append(f"""
     <div class="frow {kind}" role="row">
       <div class="flabel" role="cell"><span class="fname">{label}</span>
         <span class="fval">{n(v)}</span></div>
-      <div class="ftrack" role="cell" title="{n(v)} letters: {n(d)} {word}">
-        <span class="fstem" style="left:{lo:.2f}%;width:{hi - lo:.2f}%"></span>
+      <div class="ftrack" role="cell" title="{n(v)} letters: {word}">
+        {stem}
         <span class="fdot" style="left:{p:.2f}%"></span>
       </div>
     </div>""")
-ticks = []
+ticks = ['<span class="ftick" style="left:50.00%">0</span>']
 for e in range(0, 8, 2):
     for kind in ("lb", "ub"):
         off = 3 + e / DEC * 45
@@ -356,7 +362,7 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
 <main>
 <p class="kicker">Palindromes &middot; integer programming</p>
 <h1>The shortest palindrome that says everything it can</h1>
-<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">{n(len(inc))}</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">{n(LB)}</span> or <span class="num">{n(UB)}</span> letters, and a sentence of {n(UB)} is in hand.</p>
+<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">{n(len(inc))}</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">{n(UB)}</span> letters: a sentence of that length is in hand, and two solvers agree that none is shorter.</p>
 
 <div class="hero-strip" role="img" aria-label="The 25 letters at the centre of the sentence: comanecimmer, e, remmicenamoc">
   <div class="letters">{strip}</div>
@@ -369,7 +375,7 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
 <p>That leaves two questions with exact answers:</p>
 <ul class="plain">
   <li><b>How many phrases can be included?</b> Exactly {n(len(inc))} of the {n(len(D))} distinct ones. Meertens&rsquo;s sentence has all but one of them, &ldquo;M2M&rdquo;.</li>
-  <li><b>How short can a complete sentence be?</b> Meertens&rsquo;s has 4,836,010 letters. The answer is {n(LB)} or {n(UB)}, about a sixth of that.</li>
+  <li><b>How short can a complete sentence be?</b> Meertens&rsquo;s has 4,836,010 letters. The answer is {n(UB)}, about a sixth of that.</li>
 </ul>
 <p>A phrase counts by its letters and digits only, lowercased, as in Norvig&rsquo;s and Meertens&rsquo;s code: &ldquo;a man&rdquo; is <code>aman</code>. Lengths below are in those characters.</p>
 
@@ -484,14 +490,16 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
     <div class="faxis"><div class="flabel"></div>
       <div class="ftrack">{"".join(ticks)}
         <span class="fside" style="left:0">&larr; letters below {n(UB)}</span>
-        <span class="fside" style="right:0">letters above {n(LB)} &rarr;</span>
+        <span class="fside" style="right:0">letters above &rarr;</span>
       </div></div>
   </div>
-  <figcaption><b>The two sides now stand one letter apart.</b> Distances are on a logarithmic scale, measured from the best bound on the other side: lower bounds to the left, sentences to the right. Each row is a method, with the bound it gave.</figcaption>
+  <figcaption><b>The two sides meet at {n(UB)}.</b> Distances are on a logarithmic scale, measured from that number: lower bounds to the left, sentences to the right. Each row is a method, with the bound it gave.</figcaption>
 </figure>
 <p>The upper side moved in three ways. Rounding fixes one arc per phrase a few hundred phrases at a time and re-solves; once every phrase has its arc, what remains is an ordinary network flow, whose solutions are whole numbers. Starting that from the cut-tightened program instead of the plain one took a sentence from 815,407 letters to 814,503. Pinning the 64,479 phrases that the program already places on a single arc and running branch and bound on the other 332 gave 814,455.</p>
 <p>The last 52 letters came from a commercial solver. Gurobi, run on the public <a href="https://neos-server.org">NEOS server</a>, improved the sentence at the root of its search to 814,419 and then to 814,403 by its own heuristics. It could not search further in the 3&nbsp;GB of memory NEOS allows. Its cutting planes also lift the lower bound from 814,391 to 814,401.5, which rounds up to 814,402, the same figure the open-source solver HiGHS reaches.</p>
-<p class="note">How firm are the two ends? The sentence of {n(UB)} letters is checked independently of any solver. The lower bounds of 813,106 and 814,391 rest on a linear program plus cuts with a short proof. The final step to {n(LB)} rests on cuts generated inside two solvers that agree, and has not been verified separately.</p>
+<p>That left one letter, and searching did not decide it: HiGHS branched through 2,622 nodes of the full model and its bound did not move. An argument about odd and even did. Placing a phrase turns one leftover into another, and the phrase&rsquo;s length is always the sum or the difference of the two leftovers&rsquo; lengths. Add that up along a whole sentence and the leftovers cancel in pairs, all but the one the sentence ends on, its middle. So a sentence has an even number of letters exactly when its middle does.</p>
+<p>A sentence of 814,402 letters would need an even middle. Of the 903 return arcs, 709 leave a leftover of odd length; close those and the model describes the sentences of even length only. With that one change the bound at the root passes 814,403 after a single round of cuts, in four minutes, and since the length is even it is at least 814,404. Gurobi, asked the same question, also finds no even sentence of 814,402 letters or fewer. A sentence of odd length below 814,403 would have 814,401 letters or fewer, which the earlier bound excludes. The shortest complete sentence has {n(UB)} letters.</p>
+<p class="note">How firm are the two ends? The sentence of {n(UB)} letters is checked independently of any solver. The lower bounds of 813,106 and 814,391 rest on a linear program plus cuts with a short proof. The last twelve letters, to 814,402 and then to {n(UB)}, rest on cuts generated inside two solvers that agree, and have not been verified separately.</p>
 
 <h2>The sentence</h2>
 <p>The best sentence has {n(placements)} phrase placements for its {n(len(count))} distinct phrases. Said once each, the phrases would take {n(once_letters)} letters. The other {n(UB - once_letters)} letters are glue: short phrases repeated to make the mirror images line up.</p>
@@ -520,10 +528,10 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
   <tbody>
     <tr><td>Phrases that can appear in a palindromic sentence</td><td class="num">{n(len(inc))} of {n(len(D))}</td><td>Exact</td></tr>
     <tr><td>Phrases one sentence can hold</td><td class="num">{n(len(inc))}</td><td>Exact, with a sentence as witness</td></tr>
-    <tr><td>Letters in the shortest complete sentence</td><td class="num">{n(LB)} or {n(UB)}</td><td>One letter open</td></tr>
+    <tr><td>Letters in the shortest complete sentence</td><td class="num">{n(UB)}</td><td>A sentence as witness; the bound is two solvers&rsquo;</td></tr>
   </tbody>
 </table></div>
-<p>Deciding the last letter means either finding a complete sentence of {n(LB)} letters or proving none exists. Both need a solver that can search the full model past its first node, which takes more memory than the free server offers and more speed than the open-source solvers have shown on this problem.</p>
+<p>What is open is a proof of the bound that can be checked without trusting a solver. The highest bound verified here from first principles is 814,391. The twelve letters above it come from cutting planes that HiGHS and Gurobi generate internally and do not hand over with their derivations.</p>
 
 <h2>Sources</h2>
 <ul class="plain sources">

@@ -164,7 +164,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
 <main>
 <p class="kicker">Palindromes &middot; integer programming</p>
 <h1>The shortest palindrome that says everything it can</h1>
-<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">64,811</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">814,402</span> or <span class="num">814,403</span> letters, and a sentence of 814,403 is in hand.</p>
+<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">64,811</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">814,403</span> letters: a sentence of that length is in hand, and two solvers agree that none is shorter.</p>
 
 <div class="hero-strip" role="img" aria-label="The 25 letters at the centre of the sentence: comanecimmer, e, remmicenamoc">
   <div class="letters"><span class="c hl">c</span><span class="c hl">o</span><span class="c hl">m</span><span class="c hl">a</span><span class="c hl">n</span><span class="c hl">e</span><span class="c hl">c</span><span class="c hl">i</span><span class="c hl">m</span><span class="c hl">m</span><span class="c hl">e</span><span class="c hl">r</span><span class="c mid">e</span><span class="c hl">r</span><span class="c hl">e</span><span class="c hl">m</span><span class="c hl">m</span><span class="c hl">i</span><span class="c hl">c</span><span class="c hl">e</span><span class="c hl">n</span><span class="c hl">a</span><span class="c hl">m</span><span class="c hl">o</span><span class="c hl">c</span></div>
@@ -177,7 +177,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
 <p>That leaves two questions with exact answers:</p>
 <ul class="plain">
   <li><b>How many phrases can be included?</b> Exactly 64,811 of the 125,512 distinct ones. Meertens&rsquo;s sentence has all but one of them, &ldquo;M2M&rdquo;.</li>
-  <li><b>How short can a complete sentence be?</b> Meertens&rsquo;s has 4,836,010 letters. The answer is 814,402 or 814,403, about a sixth of that.</li>
+  <li><b>How short can a complete sentence be?</b> Meertens&rsquo;s has 4,836,010 letters. The answer is 814,403, about a sixth of that.</li>
 </ul>
 <p>A phrase counts by its letters and digits only, lowercased, as in Norvig&rsquo;s and Meertens&rsquo;s code: &ldquo;a man&rdquo; is <code>aman</code>. Lengths below are in those characters.</p>
 
@@ -317,7 +317,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow ub" role="row">
       <div class="flabel" role="cell"><span class="fname">Meertens&rsquo;s 2018 sentence</span>
         <span class="fval">4,836,010</span></div>
-      <div class="ftrack" role="cell" title="4,836,010 letters: 4,021,608 above the bound">
+      <div class="ftrack" role="cell" title="4,836,010 letters: 4,021,607 above the answer">
         <span class="fstem" style="left:53.00%;width:42.46%"></span>
         <span class="fdot" style="left:95.46%"></span>
       </div>
@@ -325,7 +325,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow lb" role="row">
       <div class="flabel" role="cell"><span class="fname">Each phrase once, nothing else</span>
         <span class="fval">488,137</span></div>
-      <div class="ftrack" role="cell" title="488,137 letters: 326,266 below the best sentence">
+      <div class="ftrack" role="cell" title="488,137 letters: 326,266 below the answer">
         <span class="fstem" style="left:11.56%;width:35.44%"></span>
         <span class="fdot" style="left:11.56%"></span>
       </div>
@@ -333,7 +333,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow ub" role="row">
       <div class="flabel" role="cell"><span class="fname">Greedy: one small loop per phrase</span>
         <span class="fval">1,406,982</span></div>
-      <div class="ftrack" role="cell" title="1,406,982 letters: 592,580 above the bound">
+      <div class="ftrack" role="cell" title="1,406,982 letters: 592,579 above the answer">
         <span class="fstem" style="left:53.00%;width:37.11%"></span>
         <span class="fdot" style="left:90.11%"></span>
       </div>
@@ -341,7 +341,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow lb" role="row">
       <div class="flabel" role="cell"><span class="fname">Linear program</span>
         <span class="fval">813,106</span></div>
-      <div class="ftrack" role="cell" title="813,106 letters: 1,297 below the best sentence">
+      <div class="ftrack" role="cell" title="813,106 letters: 1,297 below the answer">
         <span class="fstem" style="left:26.99%;width:20.01%"></span>
         <span class="fdot" style="left:26.99%"></span>
       </div>
@@ -349,7 +349,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow ub" role="row">
       <div class="flabel" role="cell"><span class="fname">Rounding the linear program</span>
         <span class="fval">815,407</span></div>
-      <div class="ftrack" role="cell" title="815,407 letters: 1,005 above the bound">
+      <div class="ftrack" role="cell" title="815,407 letters: 1,004 above the answer">
         <span class="fstem" style="left:53.00%;width:19.30%"></span>
         <span class="fdot" style="left:72.30%"></span>
       </div>
@@ -357,7 +357,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow lb" role="row">
       <div class="flabel" role="cell"><span class="fname">Parity cuts, found by a heuristic</span>
         <span class="fval">814,371</span></div>
-      <div class="ftrack" role="cell" title="814,371 letters: 32 below the best sentence">
+      <div class="ftrack" role="cell" title="814,371 letters: 32 below the answer">
         <span class="fstem" style="left:37.32%;width:9.68%"></span>
         <span class="fdot" style="left:37.32%"></span>
       </div>
@@ -365,15 +365,15 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow ub" role="row">
       <div class="flabel" role="cell"><span class="fname">Rounding after the cuts</span>
         <span class="fval">814,503</span></div>
-      <div class="ftrack" role="cell" title="814,503 letters: 101 above the bound">
-        <span class="fstem" style="left:53.00%;width:12.88%"></span>
-        <span class="fdot" style="left:65.88%"></span>
+      <div class="ftrack" role="cell" title="814,503 letters: 100 above the answer">
+        <span class="fstem" style="left:53.00%;width:12.86%"></span>
+        <span class="fdot" style="left:65.86%"></span>
       </div>
     </div>
     <div class="frow lb" role="row">
       <div class="flabel" role="cell"><span class="fname">Parity cuts, separated exactly</span>
         <span class="fval">814,391</span></div>
-      <div class="ftrack" role="cell" title="814,391 letters: 12 below the best sentence">
+      <div class="ftrack" role="cell" title="814,391 letters: 12 below the answer">
         <span class="fstem" style="left:40.06%;width:6.94%"></span>
         <span class="fdot" style="left:40.06%"></span>
       </div>
@@ -381,15 +381,15 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow ub" role="row">
       <div class="flabel" role="cell"><span class="fname">Pin most words, search the rest</span>
         <span class="fval">814,455</span></div>
-      <div class="ftrack" role="cell" title="814,455 letters: 53 above the bound">
-        <span class="fstem" style="left:53.00%;width:11.08%"></span>
-        <span class="fdot" style="left:64.08%"></span>
+      <div class="ftrack" role="cell" title="814,455 letters: 52 above the answer">
+        <span class="fstem" style="left:53.00%;width:11.03%"></span>
+        <span class="fdot" style="left:64.03%"></span>
       </div>
     </div>
     <div class="frow lb" role="row">
       <div class="flabel" role="cell"><span class="fname">Solver&rsquo;s own cuts at the root</span>
         <span class="fval">814,402</span></div>
-      <div class="ftrack" role="cell" title="814,402 letters: 1 below the best sentence">
+      <div class="ftrack" role="cell" title="814,402 letters: 1 below the answer">
         <span class="fstem" style="left:47.00%;width:0.00%"></span>
         <span class="fdot" style="left:47.00%"></span>
       </div>
@@ -397,30 +397,40 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
     <div class="frow ub" role="row">
       <div class="flabel" role="cell"><span class="fname">Gurobi&rsquo;s root heuristics, first job</span>
         <span class="fval">814,419</span></div>
-      <div class="ftrack" role="cell" title="814,419 letters: 17 above the bound">
-        <span class="fstem" style="left:53.00%;width:7.91%"></span>
-        <span class="fdot" style="left:60.91%"></span>
+      <div class="ftrack" role="cell" title="814,419 letters: 16 above the answer">
+        <span class="fstem" style="left:53.00%;width:7.74%"></span>
+        <span class="fdot" style="left:60.74%"></span>
       </div>
     </div>
     <div class="frow ub" role="row">
       <div class="flabel" role="cell"><span class="fname">Gurobi&rsquo;s root heuristics, second job</span>
         <span class="fval">814,403</span></div>
-      <div class="ftrack" role="cell" title="814,403 letters: 1 above the bound">
-        <span class="fstem" style="left:53.00%;width:0.00%"></span>
-        <span class="fdot" style="left:53.00%"></span>
+      <div class="ftrack" role="cell" title="814,403 letters: the answer">
+        
+        <span class="fdot" style="left:50.00%"></span>
+      </div>
+    </div>
+    <div class="frow lb" role="row">
+      <div class="flabel" role="cell"><span class="fname">Even lengths apart from odd, then the solvers&rsquo; cuts</span>
+        <span class="fval">814,403</span></div>
+      <div class="ftrack" role="cell" title="814,403 letters: the answer">
+        
+        <span class="fdot" style="left:50.00%"></span>
       </div>
     </div>
     <div class="faxis"><div class="flabel"></div>
-      <div class="ftrack"><span class="ftick" style="left:47.00%">1</span><span class="ftick" style="left:53.00%">1</span><span class="ftick" style="left:34.14%">100</span><span class="ftick" style="left:65.86%">100</span><span class="ftick" style="left:21.29%">10k</span><span class="ftick" style="left:78.71%">10k</span><span class="ftick" style="left:8.43%">1M</span><span class="ftick" style="left:91.57%">1M</span>
+      <div class="ftrack"><span class="ftick" style="left:50.00%">0</span><span class="ftick" style="left:47.00%">1</span><span class="ftick" style="left:53.00%">1</span><span class="ftick" style="left:34.14%">100</span><span class="ftick" style="left:65.86%">100</span><span class="ftick" style="left:21.29%">10k</span><span class="ftick" style="left:78.71%">10k</span><span class="ftick" style="left:8.43%">1M</span><span class="ftick" style="left:91.57%">1M</span>
         <span class="fside" style="left:0">&larr; letters below 814,403</span>
-        <span class="fside" style="right:0">letters above 814,402 &rarr;</span>
+        <span class="fside" style="right:0">letters above &rarr;</span>
       </div></div>
   </div>
-  <figcaption><b>The two sides now stand one letter apart.</b> Distances are on a logarithmic scale, measured from the best bound on the other side: lower bounds to the left, sentences to the right. Each row is a method, with the bound it gave.</figcaption>
+  <figcaption><b>The two sides meet at 814,403.</b> Distances are on a logarithmic scale, measured from that number: lower bounds to the left, sentences to the right. Each row is a method, with the bound it gave.</figcaption>
 </figure>
 <p>The upper side moved in three ways. Rounding fixes one arc per phrase a few hundred phrases at a time and re-solves; once every phrase has its arc, what remains is an ordinary network flow, whose solutions are whole numbers. Starting that from the cut-tightened program instead of the plain one took a sentence from 815,407 letters to 814,503. Pinning the 64,479 phrases that the program already places on a single arc and running branch and bound on the other 332 gave 814,455.</p>
 <p>The last 52 letters came from a commercial solver. Gurobi, run on the public <a href="https://neos-server.org">NEOS server</a>, improved the sentence at the root of its search to 814,419 and then to 814,403 by its own heuristics. It could not search further in the 3&nbsp;GB of memory NEOS allows. Its cutting planes also lift the lower bound from 814,391 to 814,401.5, which rounds up to 814,402, the same figure the open-source solver HiGHS reaches.</p>
-<p class="note">How firm are the two ends? The sentence of 814,403 letters is checked independently of any solver. The lower bounds of 813,106 and 814,391 rest on a linear program plus cuts with a short proof. The final step to 814,402 rests on cuts generated inside two solvers that agree, and has not been verified separately.</p>
+<p>That left one letter, and searching did not decide it: HiGHS branched through 2,622 nodes of the full model and its bound did not move. An argument about odd and even did. Placing a phrase turns one leftover into another, and the phrase&rsquo;s length is always the sum or the difference of the two leftovers&rsquo; lengths. Add that up along a whole sentence and the leftovers cancel in pairs, all but the one the sentence ends on, its middle. So a sentence has an even number of letters exactly when its middle does.</p>
+<p>A sentence of 814,402 letters would need an even middle. Of the 903 return arcs, 709 leave a leftover of odd length; close those and the model describes the sentences of even length only. With that one change the bound at the root passes 814,403 after a single round of cuts, in four minutes, and since the length is even it is at least 814,404. Gurobi, asked the same question, also finds no even sentence of 814,402 letters or fewer. A sentence of odd length below 814,403 would have 814,401 letters or fewer, which the earlier bound excludes. The shortest complete sentence has 814,403 letters.</p>
+<p class="note">How firm are the two ends? The sentence of 814,403 letters is checked independently of any solver. The lower bounds of 813,106 and 814,391 rest on a linear program plus cuts with a short proof. The last twelve letters, to 814,402 and then to 814,403, rest on cuts generated inside two solvers that agree, and have not been verified separately.</p>
 
 <h2>The sentence</h2>
 <p>The best sentence has 153,670 phrase placements for its 64,811 distinct phrases. Said once each, the phrases would take 488,137 letters. The other 326,266 letters are glue: short phrases repeated to make the mirror images line up.</p>
@@ -449,10 +459,10 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
   <tbody>
     <tr><td>Phrases that can appear in a palindromic sentence</td><td class="num">64,811 of 125,512</td><td>Exact</td></tr>
     <tr><td>Phrases one sentence can hold</td><td class="num">64,811</td><td>Exact, with a sentence as witness</td></tr>
-    <tr><td>Letters in the shortest complete sentence</td><td class="num">814,402 or 814,403</td><td>One letter open</td></tr>
+    <tr><td>Letters in the shortest complete sentence</td><td class="num">814,403</td><td>A sentence as witness; the bound is two solvers&rsquo;</td></tr>
   </tbody>
 </table></div>
-<p>Deciding the last letter means either finding a complete sentence of 814,402 letters or proving none exists. Both need a solver that can search the full model past its first node, which takes more memory than the free server offers and more speed than the open-source solvers have shown on this problem.</p>
+<p>What is open is a proof of the bound that can be checked without trusting a solver. The highest bound verified here from first principles is 814,391. The twelve letters above it come from cutting planes that HiGHS and Gurobi generate internally and do not hand over with their derivations.</p>
 
 <h2>Sources</h2>
 <ul class="plain sources">

@@ -25,7 +25,7 @@ non-word characters removed, as in Norvig's and Meertens's code (so digits stay)
 | Greedy sentence, `build.py` | 309,748 | 64,811 | 1,406,982 |
 | Shortest sentence found, Gurobi's root heuristics from the one below | 153,670 | 64,811 | 814,403 |
 | Shortest sentence found here, `shortest.py --cuts --search` | 153,656 | 64,811 | 814,455 |
-| Lower bound, the same with the two parities of the length apart, `mip.py --even` | | | 814,403 |
+| Lower bound, the same with even lengths apart from odd, `mip.py --even`, and Gurobi | | | 814,403 |
 | Lower bound, branch and bound at its root, `mip.py` | | | 814,402 |
 | Lower bound, linear program with parity cuts, `cuts.py` | | | 814,391 |
 | Lower bound, linear program alone, `lp.py` | | | 813,106 |
@@ -305,18 +305,21 @@ nodes on single arcs did not. The LP with the 1,891 cuts rises from 814,390.74
 to 814,394.24; HiGHS's presolve takes it to 814,396.57 and its first round of
 cuts, 15 of them in the LP, to 814,403.07, where it stays for the eleven
 rounds that followed in a run with a looser cutoff. Asked with 814,402 as the cutoff, HiGHS answers at the root, in 250
-seconds: there is no such flow. A sentence of even length has at least 814,404
+seconds: there is no such flow. Gurobi on NEOS, given the same question
+through `ampl_export.py --even --at-most 814402`, agrees: the same 814,396.57
+for its first LP, and "objective cutoff" after one round of cuts, 340 seconds
+in and well inside the memory allowed. A sentence of even length has at least 814,404
 letters, and one of odd length cannot have 814,402, so with the root bound of
 814,401.5 that both solvers give without the parity, which excludes 814,401
 and less, the shortest complete sentence has 814,403 letters.
 
 How much to trust it: the sentence of 814,403 is checked by reversing a
 string. The bound is not checked that way. It rests on two root bounds, 814,401.5
-for all flows (HiGHS and Gurobi agree) and 814,403.07 for those of even length
-(HiGHS alone so far), and each rests on the solver's presolve and cutting
-planes, which this repository does not verify. The parity argument itself is
-elementary and its premise is asserted in the code. `ampl_export.py --even`
-writes the even-length question for Gurobi.
+for all flows and more than 814,402 for those of even length (HiGHS says
+814,403.07), on each of which HiGHS and Gurobi agree, and each rests on the
+solver's presolve and cutting planes, which this repository does not verify.
+The parity argument itself is elementary and its premise is asserted in the
+code.
 
 ### Checks
 
