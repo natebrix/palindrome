@@ -303,8 +303,8 @@ arcs. Closing them (`mip.py --even`) is a branching no solver makes for itself,
 since it fixes a sum of 709 variables and not one, and it does what 2,622
 nodes on single arcs did not. The LP with the 1,891 cuts rises from 814,390.74
 to 814,394.24; HiGHS's presolve takes it to 814,396.57 and its first round of
-cuts, 15 of them in the LP, to 814,403.07, where it stays for the next two
-rounds. Asked with 814,402 as the cutoff, HiGHS answers at the root, in 250
+cuts, 15 of them in the LP, to 814,403.07, where it stays for the eleven
+rounds that followed in a run with a looser cutoff. Asked with 814,402 as the cutoff, HiGHS answers at the root, in 250
 seconds: there is no such flow. A sentence of even length has at least 814,404
 letters, and one of odd length cannot have 814,402, so with the root bound of
 814,401.5 that both solvers give without the parity, which excludes 814,401
