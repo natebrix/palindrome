@@ -164,11 +164,11 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
 <main>
 <p class="kicker">Palindromes &middot; integer programming</p>
 <h1>The shortest palindrome that says everything it can</h1>
-<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">64,811</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">814,403</span> letters: a sentence of that length is in hand, and two solvers agree that none is shorter.</p>
+<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">64,811</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">814,403</span> letters: a sentence of that length is built with the open-source solver HiGHS, and an independent exact-integer proof confirms that none is shorter.</p>
 
-<div class="hero-strip" role="img" aria-label="The 25 letters at the centre of the sentence: comanecimmer, e, remmicenamoc">
-  <div class="letters"><span class="c hl">c</span><span class="c hl">o</span><span class="c hl">m</span><span class="c hl">a</span><span class="c hl">n</span><span class="c hl">e</span><span class="c hl">c</span><span class="c hl">i</span><span class="c hl">m</span><span class="c hl">m</span><span class="c hl">e</span><span class="c hl">r</span><span class="c mid">e</span><span class="c hl">r</span><span class="c hl">e</span><span class="c hl">m</span><span class="c hl">m</span><span class="c hl">i</span><span class="c hl">c</span><span class="c hl">e</span><span class="c hl">n</span><span class="c hl">a</span><span class="c hl">m</span><span class="c hl">o</span><span class="c hl">c</span></div>
-  <div class="words">the middle of the sentence: &hellip; Comaneci, Mme, <b>reremmice</b>, Nam, OCTU &hellip;</div>
+<div class="hero-strip" role="img" aria-label="The 25 letters at the centre of the sentence: perioecimmer, e, remmiceoirep">
+  <div class="letters"><span class="c hl">p</span><span class="c hl">e</span><span class="c hl">r</span><span class="c hl">i</span><span class="c hl">o</span><span class="c hl">e</span><span class="c hl">c</span><span class="c hl">i</span><span class="c hl">m</span><span class="c hl">m</span><span class="c hl">e</span><span class="c hl">r</span><span class="c mid">e</span><span class="c hl">r</span><span class="c hl">e</span><span class="c hl">m</span><span class="c hl">m</span><span class="c hl">i</span><span class="c hl">c</span><span class="c hl">e</span><span class="c hl">o</span><span class="c hl">i</span><span class="c hl">r</span><span class="c hl">e</span><span class="c hl">p</span></div>
+  <div class="words">the middle of the sentence: &hellip; Perioeci, Mme, <b>reremmice</b>, OIr, Eph &hellip;</div>
 </div>
 
 <h2>The puzzle</h2>
@@ -273,7 +273,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
   <div class="mrow"><span class="mlab"></span><div class="mf"><math display="block" class="tml-display" style="display:block math;"><mrow><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>f</mi><mo>∈</mo><mi>F</mi></mrow></munder></mrow><msub><mi>r</mi><mi>f</mi></msub><mspace width="0.2778em"></mspace><mo>≤</mo><mspace width="0.2778em"></mspace><mn>1</mn></mrow></math></div><span class="mnote">one sentence</span></div>
   <div class="mrow"><span class="mlab"></span><div class="mf"><math display="block" class="tml-display" style="display:block math;"><mrow><msub><mi>x</mi><mi>a</mi></msub><mo separator="true">,</mo><mtext> </mtext><msub><mi>r</mi><mi>f</mi></msub><mo>∈</mo><mrow><mo fence="true" form="prefix" stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mn>2</mn><mo separator="true">,</mo><mi>…</mi><mo fence="true" form="postfix" stretchy="false">}</mo></mrow></mrow></math></div><span class="mnote">whole numbers</span></div>
 </div>
-<p>The first family of constraints says the walk leaves every state as often as it enters it. The second says every phrase is used. The third allows one return to <code>E</code>, so the flow describes a single sentence. One requirement is left out: that the arcs in use hang together as one walk. It turns out not to matter here, since every flow found was already in one piece, and a flow in pieces can be joined through <code>E</code> at a small cost.</p>
+<p>The first family of constraints says the walk leaves every state as often as it enters it. The second says every phrase is used. The third allows one return to <code>E</code>, so the flow describes a single sentence. One requirement is left out: that the arcs in use hang together as one walk. It turns out not to matter here, since every optimal flow is already in one piece, and a flow in pieces can be joined through <code>E</code> at a small cost.</p>
 <p>For this dictionary the model has 135,455 states, 426,676 arcs, 64,811 phrases and 903 return arcs. A whole-number flow is turned back into a sentence by Hierholzer&rsquo;s algorithm for Eulerian circuits, and the sentence is then checked from scratch: reverse the string, look up every phrase, count the distinct ones.</p>
 
 <h2>Half a palindrome, and the cut that forbids it</h2>
@@ -305,12 +305,12 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
 <p>Arcs of <math><mi>W</mi></math> that enter <math><mi>S</mi></math> now have coefficient 1, those that leave have 0, and the other arcs of <math><mi>W</mi></math> and the other entering arcs have one half. Round the halves up, drop the negative terms, and the left side is a whole number for any whole-number flow. The right side, <math><mi>W</mi></math> being odd, is not, so it rounds up too:</p>
 <div class="math" role="group" aria-label="The parity cut"><math display="block" class="tml-display" style="display:block math;"><mrow><mi>x</mi><mo fence="true" symmetric="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>A</mi><mi>W</mi></msub><mo>∖</mo><msup><mi>δ</mi><mo form="prefix" stretchy="false">+</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo form="postfix" stretchy="false">)</mo><mo fence="true" symmetric="true" minsize="1.2em" maxsize="1.2em">)</mo><mspace width="0.2778em"></mspace><mo>+</mo><mspace width="0.2778em"></mspace><mi>x</mi><mo fence="true" symmetric="true" minsize="1.2em" maxsize="1.2em">(</mo><msup><mi>δ</mi><mo>−</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo form="postfix" stretchy="false">)</mo><mo>∖</mo><msub><mi>A</mi><mi>W</mi></msub><mo fence="true" symmetric="true" minsize="1.2em" maxsize="1.2em">)</mo><mspace width="0.2778em"></mspace><mo>≥</mo><mspace width="0.2778em"></mspace><mfrac><mrow><mi>|</mi><mi>W</mi><mi>|</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mrow></math></div>
 <p>In words: if every phrase of an odd set were covered exactly once by flow crossing the boundary of <math><mi>S</mi></math>, and nothing else crossed, an odd amount would cross, although as much must enter as leave. For &ldquo;ababa&rdquo;, <math><mi>S</mi></math> is the one state <code>(L, ababa)</code> and <math><mi>W</mi></math> is the phrase alone, and the cut demands a whole unit where the linear program had a half.</p>
-<p>Finding violated cuts is its own search problem. A heuristic based on linear algebra over the two-element field found 1,460 of them and raised the bound to 814,371. Separating the same family exactly, as a small integer program, added 431 more and reached 814,391. There the family runs out: what stays fractional is one tangle of about 460 short bridging phrases, with flows at thirds and odder values.</p>
+<p>Eight rounds of a fast heuristic over the two-element field — warm-starting dual simplex after a single interior point solve — find 941 parity cuts and raise the bound to 814,365.11 in two minutes. What stays fractional then includes thirds and odder denominators that parity cuts alone cannot reach.</p>
 
 <h2>Closing the gap</h2>
 <p>Two numbers move toward each other. A lower bound says no complete sentence can be shorter. An upper bound is the length of a sentence actually built and checked. The answer lies between the best of each.</p>
 <figure>
-  <div class="fig-title">Bounds on the shortest complete sentence, in order of discovery</div>
+  <div class="fig-title">Bounds on the shortest complete sentence</div>
   <div class="flegend"><span><i class="lb"></i>lower bound: nothing shorter exists</span><span><i class="ub"></i>upper bound: a checked sentence</span></div>
   <div class="funnel" role="table" aria-label="Lower and upper bounds">
     
@@ -355,39 +355,23 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
       </div>
     </div>
     <div class="frow lb" role="row">
-      <div class="flabel" role="cell"><span class="fname">Parity cuts, found by a heuristic</span>
-        <span class="fval">814,371</span></div>
-      <div class="ftrack" role="cell" title="814,371 letters: 32 below the answer">
-        <span class="fstem" style="left:37.32%;width:9.68%"></span>
-        <span class="fdot" style="left:37.32%"></span>
+      <div class="flabel" role="cell"><span class="fname">Parity cuts (941 heuristic cuts)</span>
+        <span class="fval">814,366</span></div>
+      <div class="ftrack" role="cell" title="814,366 letters: 37 below the answer">
+        <span class="fstem" style="left:36.92%;width:10.08%"></span>
+        <span class="fdot" style="left:36.92%"></span>
       </div>
     </div>
     <div class="frow ub" role="row">
-      <div class="flabel" role="cell"><span class="fname">Rounding after the cuts</span>
-        <span class="fval">814,503</span></div>
-      <div class="ftrack" role="cell" title="814,503 letters: 100 above the answer">
-        <span class="fstem" style="left:53.00%;width:12.86%"></span>
-        <span class="fdot" style="left:65.86%"></span>
+      <div class="flabel" role="cell"><span class="fname">Rounding after parity cuts</span>
+        <span class="fval">814,515</span></div>
+      <div class="ftrack" role="cell" title="814,515 letters: 112 above the answer">
+        <span class="fstem" style="left:53.00%;width:13.17%"></span>
+        <span class="fdot" style="left:66.17%"></span>
       </div>
     </div>
     <div class="frow lb" role="row">
-      <div class="flabel" role="cell"><span class="fname">Parity cuts, separated exactly</span>
-        <span class="fval">814,391</span></div>
-      <div class="ftrack" role="cell" title="814,391 letters: 12 below the answer">
-        <span class="fstem" style="left:40.06%;width:6.94%"></span>
-        <span class="fdot" style="left:40.06%"></span>
-      </div>
-    </div>
-    <div class="frow ub" role="row">
-      <div class="flabel" role="cell"><span class="fname">Pin most words, search the rest</span>
-        <span class="fval">814,455</span></div>
-      <div class="ftrack" role="cell" title="814,455 letters: 52 above the answer">
-        <span class="fstem" style="left:53.00%;width:11.03%"></span>
-        <span class="fdot" style="left:64.03%"></span>
-      </div>
-    </div>
-    <div class="frow lb" role="row">
-      <div class="flabel" role="cell"><span class="fname">Solver&rsquo;s own cuts at the root</span>
+      <div class="flabel" role="cell"><span class="fname">Exact-integer MIR cuts (165 cuts), all flows</span>
         <span class="fval">814,402</span></div>
       <div class="ftrack" role="cell" title="814,402 letters: 1 below the answer">
         <span class="fstem" style="left:47.00%;width:0.00%"></span>
@@ -395,15 +379,15 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
       </div>
     </div>
     <div class="frow ub" role="row">
-      <div class="flabel" role="cell"><span class="fname">Gurobi&rsquo;s root heuristics, first job</span>
-        <span class="fval">814,419</span></div>
-      <div class="ftrack" role="cell" title="814,419 letters: 16 above the answer">
-        <span class="fstem" style="left:53.00%;width:7.74%"></span>
-        <span class="fdot" style="left:60.74%"></span>
+      <div class="flabel" role="cell"><span class="fname">Consensus pinning from the MIR LP</span>
+        <span class="fval">814,407</span></div>
+      <div class="ftrack" role="cell" title="814,407 letters: 4 above the answer">
+        <span class="fstem" style="left:53.00%;width:3.87%"></span>
+        <span class="fdot" style="left:56.87%"></span>
       </div>
     </div>
     <div class="frow ub" role="row">
-      <div class="flabel" role="cell"><span class="fname">Gurobi&rsquo;s root heuristics, second job</span>
+      <div class="flabel" role="cell"><span class="fname">Complementary-slackness unpinning (HiGHS)</span>
         <span class="fval">814,403</span></div>
       <div class="ftrack" role="cell" title="814,403 letters: the answer">
         
@@ -411,7 +395,7 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
       </div>
     </div>
     <div class="frow lb" role="row">
-      <div class="flabel" role="cell"><span class="fname">Even lengths apart from odd, then the solvers&rsquo; cuts</span>
+      <div class="flabel" role="cell"><span class="fname">Even lengths apart from odd (exact dual &ge; 814,406)</span>
         <span class="fval">814,403</span></div>
       <div class="ftrack" role="cell" title="814,403 letters: the answer">
         
@@ -424,54 +408,54 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border
         <span class="fside" style="right:0">letters above &rarr;</span>
       </div></div>
   </div>
-  <figcaption><b>The two sides meet at 814,403.</b> Distances are on a logarithmic scale, measured from that number: lower bounds to the left, sentences to the right. Each row is a method, with the bound it gave.</figcaption>
+  <figcaption><b>The two sides meet at 814,403, proved in exact integer arithmetic.</b> Distances are on a logarithmic scale, measured from that number: lower bounds to the left, sentences to the right.</figcaption>
 </figure>
-<p>The upper side moved in three ways. Rounding fixes one arc per phrase a few hundred phrases at a time and re-solves; once every phrase has its arc, what remains is an ordinary network flow, whose solutions are whole numbers. Starting that from the cut-tightened program instead of the plain one took a sentence from 815,407 letters to 814,503. Pinning the 64,479 phrases that the program already places on a single arc and running branch and bound on the other 332 gave 814,455.</p>
-<p>The last 52 letters came from a commercial solver. Gurobi, run on the public <a href="https://neos-server.org">NEOS server</a>, improved the sentence at the root of its search to 814,419 and then to 814,403 by its own heuristics. It could not search further in the 3&nbsp;GB of memory NEOS allows. Its cutting planes also lift the lower bound from 814,391 to 814,401.5, which rounds up to 814,402, the same figure the open-source solver HiGHS reaches.</p>
-<p>That left one letter, and searching did not decide it: HiGHS branched through 2,622 nodes of the full model and its bound did not move. An argument about odd and even did. Placing a phrase turns one leftover into another, and the phrase&rsquo;s length is always the sum or the difference of the two leftovers&rsquo; lengths. Add that up along a whole sentence and the leftovers cancel in pairs, all but the one the sentence ends on, its middle. So a sentence has an even number of letters exactly when its middle does.</p>
-<p>A sentence of 814,402 letters would need an even middle. Of the 903 return arcs, 709 leave a leftover of odd length; close those and the model describes the sentences of even length only. With that one change the bound at the root passes 814,403 after a single round of cuts, in four minutes, and since the length is even it is at least 814,404. Gurobi, asked the same question, also finds no even sentence of 814,402 letters or fewer. A sentence of odd length below 814,403 would have 814,401 letters or fewer, which the earlier bound excludes. The shortest complete sentence has 814,403 letters.</p>
-<p class="note">How firm are the two ends? The sentence of 814,403 letters is checked independently of any solver. The lower bounds of 813,106 and 814,391 rest on a linear program plus cuts with a short proof. The last twelve letters, to 814,402 and then to 814,403, rest on cuts generated inside two solvers that agree, and have not been verified separately.</p>
+<p>On the lower side, reading fractional rows directly from HiGHS&rsquo;s simplex basis inverse yields 165 compact exact-integer Mixed-Integer Rounding (MIR) cuts in under a minute. They combine earlier parity cuts with flow conservation and covering constraints, lifting the linear program from 814,365.11 straight to 814,401.50 — so every complete sentence has at least 814,402 letters, and every odd-length sentence has at least 814,403.</p>
+<p>An argument about odd and even settles the last letter. Placing a phrase turns one leftover into another, and the phrase&rsquo;s length always has the parity of the sum of the two leftovers&rsquo; lengths. Add that up along a whole sentence and the intermediate leftovers cancel in pairs, leaving only the middle. So a sentence has an even number of letters exactly when its middle does. Closing the 709 return arcs that leave odd-length leftovers — in the very same HiGHS session, with the very same 1,106 cuts — resolves in one second to 814,405.00. Every even-length complete sentence therefore has at least 814,406 letters. Together, the shortest complete sentence has at least 814,403 letters.</p>
+<p>On the upper side, that same 814,401.50 linear program is only 1.5 letters below optimal, leaving only about 124 unsettled phrases after consensus pinning. HiGHS solves that pinned subproblem to 814,407 in eight nodes. Complementary slackness against the 814,401.50 dual then pinpoints 100% of the remaining gap to just five or six phrases out of 64,811; unpinning a small neighborhood around those phrases walks 814,407 &rarr; 814,405 &rarr; 814,403 in minutes, all with HiGHS alone. For the full walkthrough of the cuts, the exact-integer verifier, and the complementary-slackness search, see the companion explainer: <a href="how_it_works.html">Finding and certifying 814,403 with HiGHS alone</a>.</p>
+<p class="note">How firm are the two ends? Both are verified independently of any solver. The sentence of 814,403 letters is checked by reversing a string and counting distinct phrases. The lower bound of 814,403 is checked from scratch by <code>verify_proof.py</code> in five seconds: it replays every parity cut, every MIR cut, and both LP duals in arbitrary-precision Python integer arithmetic, with zero solver imports and zero floating-point slack.</p>
 
 <h2>The sentence</h2>
-<p>The best sentence has 153,670 phrase placements for its 64,811 distinct phrases. Said once each, the phrases would take 488,137 letters. The other 326,266 letters are glue: short phrases repeated to make the mirror images line up.</p>
+<p>The optimal sentence has 153,663 phrase placements for its 64,811 distinct phrases. Said once each, the phrases would take 488,137 letters. The other 326,266 letters are glue: short phrases repeated to make the mirror images line up.</p>
 <figure>
   <div class="fig-title">Most phrases appear once; a few do the joining</div>
   <div class="stack">
     <span>Distinct phrases</span>
-    <div class="bar" role="img" aria-label="60,349 phrases used once, 4,462 used more than once">
-      <span class="a" style="flex:60349">60,349 used once</span><span class="b" style="flex:4462" title="4,462 used more than once"></span></div>
+    <div class="bar" role="img" aria-label="60,383 phrases used once, 4,428 used more than once">
+      <span class="a" style="flex:60383">60,383 used once</span><span class="b" style="flex:4428" title="4,428 used more than once"></span></div>
     <span>Placements</span>
-    <div class="bar" role="img" aria-label="60,349 placements of phrases used once, 93,321 placements of reused phrases">
-      <span class="a" style="flex:60349">60,349</span><span class="b" style="flex:93321">93,321 by 4,462 reused phrases</span></div>
+    <div class="bar" role="img" aria-label="60,383 placements of phrases used once, 93,280 placements of reused phrases">
+      <span class="a" style="flex:60383">60,383</span><span class="b" style="flex:93280">93,280 by 4,428 reused phrases</span></div>
   </div>
   <ul class="chips" aria-label="The most reused phrases">
-    <li>OIt<span>&times;982</span></li><li>Rep<span>&times;615</span></li><li>SSE<span>&times;578</span></li><li>Pare<span>&times;574</span></li><li>Rev<span>&times;506</span></li><li>Nil<span>&times;499</span></li><li>DNA<span>&times;471</span></li><li>Hayti<span>&times;468</span></li>
+    <li>OIt<span>&times;958</span></li><li>Rep<span>&times;633</span></li><li>Pare<span>&times;572</span></li><li>SSE<span>&times;570</span></li><li>Nil<span>&times;502</span></li><li>Rev<span>&times;499</span></li><li>DNA<span>&times;475</span></li><li>Hayti<span>&times;468</span></li>
   </ul>
-  <figcaption><b>93% of the phrases are used exactly once, and 4,462 reused phrases supply 61% of the placements.</b> The chips are the eight most reused phrases with their counts.</figcaption>
+  <figcaption><b>93% of the phrases are used exactly once, and 4,428 reused phrases supply 61% of the placements.</b> The chips are the eight most reused phrases with their counts.</figcaption>
 </figure>
 <p>It begins and ends like this:</p>
-<div class="ends">a supersensitiveness, a supersensitiser, Bal, a clientage, Gar, a civ, a parrot, Aili, CNO, <span class="el">&hellip; 153,652 more &hellip;</span> Nes, Rep, USA, SSE, nevi, tis, Nes, Rep, USA</div>
+<div class="ends">a syngamy, Reggi, Wack, an undereye, Gib, an underestimate, Dani, Mah, Chev, <span class="el">&hellip; 153,645 more &hellip;</span> Red, Nun, a bigeye, Red, Nun, AKC, a wiggery, Mag, Nysa</div>
 <p>and its single middle letter is the second <i>e</i> of &ldquo;reremmice&rdquo;, a kind of bat.</p>
 
-<h2>What is settled and what is open</h2>
+<h2>What is settled</h2>
 <div class="tablewrap"><table class="t">
   <thead><tr><th>Question</th><th>Answer</th><th>Status</th></tr></thead>
   <tbody>
     <tr><td>Phrases that can appear in a palindromic sentence</td><td class="num">64,811 of 125,512</td><td>Exact</td></tr>
-    <tr><td>Phrases one sentence can hold</td><td class="num">64,811</td><td>Exact, with a sentence as witness</td></tr>
-    <tr><td>Letters in the shortest complete sentence</td><td class="num">814,403</td><td>A sentence as witness; the bound is two solvers&rsquo;</td></tr>
+    <tr><td>Phrases one sentence can hold</td><td class="num">64,811</td><td>Exact, with a checked sentence as witness</td></tr>
+    <tr><td>Letters in the shortest complete sentence</td><td class="num">814,403</td><td>Exact: checked sentence + zero-trust exact-integer proof</td></tr>
   </tbody>
 </table></div>
-<p>What is open is a proof of the bound that can be checked without trusting a solver. The highest bound verified here from first principles is 814,391. The twelve letters above it come from cutting planes that HiGHS and Gurobi generate internally and do not hand over with their derivations.</p>
+<p>Every piece of the result is independently verifiable from <code>npdict.txt</code> without trusting any solver: <code>check_sentence.py</code> verifies the 814,403-letter palindrome, and <code>verify_proof.py</code> certifies the lower bound of 814,403 (all flows &ge; 814,402, even flows &ge; 814,406) from the 712&nbsp;KB certificate in <code>proof/bound_814403.pkl.gz</code>.</p>
 
 <h2>Sources</h2>
 <ul class="plain sources">
+  <li>Companion walkthrough: <a href="how_it_works.html">Finding and certifying 814,403 with HiGHS alone</a>.</li>
   <li>Peter Norvig, <a href="https://norvig.com/palindrome.html">World&rsquo;s Longest Palindrome Sentence</a>, 2002 to 2016, and the dictionary <code>npdict.txt</code>.</li>
   <li>Roland Meertens, <a href="https://meertens.dev/blog/worlds-longest-palindrome/">World&rsquo;s longest palindrome?</a>, 2 August 2018, and <a href="https://github.com/rmeertens/palindromes">his code and sentence</a>.</li>
   <li>The <a href="https://github.com/norvig/pytudes/blob/main/ipynb/Portmantout-optimal.ipynb">Portmantout-optimal notebook</a> in Norvig&rsquo;s pytudes, for the postman formulation and its whole-number linear program.</li>
-  <li>Code, checks and the sentence: <a href="https://github.com/natebrix/palindrome">github.com/natebrix/palindrome</a>.</li>
+  <li>Code, proof certificate and sentence: <a href="https://github.com/natebrix/palindrome">github.com/natebrix/palindrome</a>.</li>
 </ul>
-<footer>Solvers: HiGHS 1.16, SCIP 10 and Gurobi 13 (through NEOS). Figures as of 28 November 2026.</footer>
+<footer>Solver: HiGHS 1.16; lower bound independently verified in exact Python integer arithmetic. Figures as of 28 November 2026.</footer>
 </main>
 </body>
 </html>

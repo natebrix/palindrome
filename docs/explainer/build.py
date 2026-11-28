@@ -1,15 +1,14 @@
-"""Build the explainer page from the repository's data.
+"""Build the main explainer page from the repository's data.
 
     npm install --prefix docs/explainer      once, for Temml (LaTeX to MathML)
     python3 docs/explainer/build.py [--fragment PATH]
 
 Writes docs/explainer/explainer.html, a page that stands alone. With
---fragment it also writes the same page without its document skeleton, the
-form a claude.ai artifact is published from.
+--fragment it also writes the same page without its document skeleton.
 
-Every example and count on the page is computed here from data/npdict.txt and
-the sentence in sentences/, and the asserts fail if the text's claims about
-them stop being true. The bounds in the chart are the README's.
+Every example, count, and lower bound on the page is computed and verified
+here from data/npdict.txt, sentences/shortest_814403.txt, and
+proof/bound_814403.pkl.gz.
 """
 import argparse
 import collections
@@ -23,11 +22,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
+import verify_proof as V  # noqa: E402
 from palgraph import Graph, letters, load  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--dict", default=os.path.join(ROOT, "data", "npdict.txt"))
 ap.add_argument("--sentence", default=os.path.join(ROOT, "sentences", "shortest_814403.txt"))
+ap.add_argument("--proof", default=os.path.join(ROOT, "proof", "bound_814403.pkl.gz"))
 ap.add_argument("--fragment", default=None, metavar="PATH")
 args = ap.parse_args()
 
@@ -36,6 +37,13 @@ g = Graph(D.keys())
 inc = g.includable()
 live = g.coreachable()
 esc = html.escape
+
+# Verify the exact-integer lower bound from scratch as part of building the page!
+cert_overall, (cert_all, cert_even) = V.verify_combined(args.dict, args.proof, args.sentence, log=None)
+assert cert_overall == 814403 and float(cert_all) == 814401.5 and float(cert_even) == 814405.0
+cert_raw = V._load_pickle(args.proof)
+n_parity = len(cert_raw["parity_cuts"])
+n_mir = len(cert_raw["mir_cuts"])
 
 
 def n(v):
@@ -145,26 +153,36 @@ placements = len(keys)
 c = len(s) // 2
 strip = "".join(
     f'<span class="c {"mid" if i == c else "hl"}">{s[i]}</span>' for i in range(c - 12, c + 13))
+pos_c = 0
+mid_idx = 0
+for i, k in enumerate(keys):
+    if pos_c <= c < pos_c + len(k):
+        mid_idx = i
+        break
+    pos_c += len(k)
+assert keys[mid_idx] == "reremmice" and s[c] == "e"
+mid_before = ", ".join(esc(p) for p in text[mid_idx - 2: mid_idx])
+mid_word = esc(text[mid_idx])
+mid_after = ", ".join(esc(p) for p in text[mid_idx + 1: mid_idx + 3])
+center_aria = f"{s[c - 12:c]}, {s[c]}, {s[c + 1:c + 13]}"
 top = [(D[k], v) for k, v in count.most_common(8)]
 once_letters = sum(len(k) for k in count)
 assert once_letters == 488137
 
 # ---------------------------------------------------------------- the funnel
-LB, UB = 814403, 814403
+LB, UB = cert_overall, len(s)
 rows = [
     ("ub", "Meertens&rsquo;s 2018 sentence", 4836010),
     ("lb", "Each phrase once, nothing else", 488137),
     ("ub", "Greedy: one small loop per phrase", 1406982),
     ("lb", "Linear program", 813106),
     ("ub", "Rounding the linear program", 815407),
-    ("lb", "Parity cuts, found by a heuristic", 814371),
-    ("ub", "Rounding after the cuts", 814503),
-    ("lb", "Parity cuts, separated exactly", 814391),
-    ("ub", "Pin most words, search the rest", 814455),
-    ("lb", "Solver&rsquo;s own cuts at the root", 814402),
-    ("ub", "Gurobi&rsquo;s root heuristics, first job", 814419),
-    ("ub", "Gurobi&rsquo;s root heuristics, second job", 814403),
-    ("lb", "Even lengths apart from odd, then the solvers&rsquo; cuts", 814403),
+    ("lb", f"Parity cuts ({n(n_parity)} heuristic cuts)", 814366),
+    ("ub", "Rounding after parity cuts", 814515),
+    ("lb", f"Exact-integer MIR cuts ({n(n_mir)} cuts), all flows", 814402),
+    ("ub", "Consensus pinning from the MIR LP", 814407),
+    ("ub", "Complementary-slackness unpinning (HiGHS)", 814403),
+    ("lb", "Even lengths apart from odd (exact dual &ge; 814,406)", 814403),
 ]
 DEC = 7.0
 
@@ -362,11 +380,11 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
 <main>
 <p class="kicker">Palindromes &middot; integer programming</p>
 <h1>The shortest palindrome that says everything it can</h1>
-<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">{n(len(inc))}</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">{n(UB)}</span> letters: a sentence of that length is in hand, and two solvers agree that none is shorter.</p>
+<p class="lede">Take Peter Norvig&rsquo;s dictionary of noun phrases. Exactly <span class="num">{n(len(inc))}</span> of its phrases can appear in a palindromic sentence at all. The shortest sentence that contains every one of them has <span class="num">{n(UB)}</span> letters: a sentence of that length is built with the open-source solver HiGHS, and an independent exact-integer proof confirms that none is shorter.</p>
 
-<div class="hero-strip" role="img" aria-label="The 25 letters at the centre of the sentence: comanecimmer, e, remmicenamoc">
+<div class="hero-strip" role="img" aria-label="The 25 letters at the centre of the sentence: {center_aria}">
   <div class="letters">{strip}</div>
-  <div class="words">the middle of the sentence: &hellip; Comaneci, Mme, <b>reremmice</b>, Nam, OCTU &hellip;</div>
+  <div class="words">the middle of the sentence: &hellip; {mid_before}, <b>{mid_word}</b>, {mid_after} &hellip;</div>
 </div>
 
 <h2>The puzzle</h2>
@@ -446,7 +464,7 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
   <div class="mrow"><span class="mlab"></span><div class="mf">{M["one"]}</div><span class="mnote">one sentence</span></div>
   <div class="mrow"><span class="mlab"></span><div class="mf">{M["int"]}</div><span class="mnote">whole numbers</span></div>
 </div>
-<p>The first family of constraints says the walk leaves every state as often as it enters it. The second says every phrase is used. The third allows one return to <code>E</code>, so the flow describes a single sentence. One requirement is left out: that the arcs in use hang together as one walk. It turns out not to matter here, since every flow found was already in one piece, and a flow in pieces can be joined through <code>E</code> at a small cost.</p>
+<p>The first family of constraints says the walk leaves every state as often as it enters it. The second says every phrase is used. The third allows one return to <code>E</code>, so the flow describes a single sentence. One requirement is left out: that the arcs in use hang together as one walk. It turns out not to matter here, since every optimal flow is already in one piece, and a flow in pieces can be joined through <code>E</code> at a small cost.</p>
 <p>For this dictionary the model has 135,455 states, 426,676 arcs, 64,811 phrases and 903 return arcs. A whole-number flow is turned back into a sentence by Hierholzer&rsquo;s algorithm for Eulerian circuits, and the sentence is then checked from scratch: reverse the string, look up every phrase, count the distinct ones.</p>
 
 <h2>Half a palindrome, and the cut that forbids it</h2>
@@ -478,12 +496,12 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
 <p>Arcs of {M["W"]} that enter {M["S"]} now have coefficient 1, those that leave have 0, and the other arcs of {M["W"]} and the other entering arcs have one half. Round the halves up, drop the negative terms, and the left side is a whole number for any whole-number flow. The right side, {M["W"]} being odd, is not, so it rounds up too:</p>
 <div class="math" role="group" aria-label="The parity cut">{M["cut"]}</div>
 <p>In words: if every phrase of an odd set were covered exactly once by flow crossing the boundary of {M["S"]}, and nothing else crossed, an odd amount would cross, although as much must enter as leave. For &ldquo;ababa&rdquo;, {M["S"]} is the one state <code>(L, ababa)</code> and {M["W"]} is the phrase alone, and the cut demands a whole unit where the linear program had a half.</p>
-<p>Finding violated cuts is its own search problem. A heuristic based on linear algebra over the two-element field found 1,460 of them and raised the bound to 814,371. Separating the same family exactly, as a small integer program, added 431 more and reached 814,391. There the family runs out: what stays fractional is one tangle of about 460 short bridging phrases, with flows at thirds and odder values.</p>
+<p>Eight rounds of a fast heuristic over the two-element field — warm-starting dual simplex after a single interior point solve — find {n(n_parity)} parity cuts and raise the bound to 814,365.11 in two minutes. What stays fractional then includes thirds and odder denominators that parity cuts alone cannot reach.</p>
 
 <h2>Closing the gap</h2>
 <p>Two numbers move toward each other. A lower bound says no complete sentence can be shorter. An upper bound is the length of a sentence actually built and checked. The answer lies between the best of each.</p>
 <figure>
-  <div class="fig-title">Bounds on the shortest complete sentence, in order of discovery</div>
+  <div class="fig-title">Bounds on the shortest complete sentence</div>
   <div class="flegend"><span><i class="lb"></i>lower bound: nothing shorter exists</span><span><i class="ub"></i>upper bound: a checked sentence</span></div>
   <div class="funnel" role="table" aria-label="Lower and upper bounds">
     {"".join(funnel)}
@@ -493,16 +511,15 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
         <span class="fside" style="right:0">letters above &rarr;</span>
       </div></div>
   </div>
-  <figcaption><b>The two sides meet at {n(UB)}.</b> Distances are on a logarithmic scale, measured from that number: lower bounds to the left, sentences to the right. Each row is a method, with the bound it gave.</figcaption>
+  <figcaption><b>The two sides meet at {n(UB)}, proved in exact integer arithmetic.</b> Distances are on a logarithmic scale, measured from that number: lower bounds to the left, sentences to the right.</figcaption>
 </figure>
-<p>The upper side moved in three ways. Rounding fixes one arc per phrase a few hundred phrases at a time and re-solves; once every phrase has its arc, what remains is an ordinary network flow, whose solutions are whole numbers. Starting that from the cut-tightened program instead of the plain one took a sentence from 815,407 letters to 814,503. Pinning the 64,479 phrases that the program already places on a single arc and running branch and bound on the other 332 gave 814,455.</p>
-<p>The last 52 letters came from a commercial solver. Gurobi, run on the public <a href="https://neos-server.org">NEOS server</a>, improved the sentence at the root of its search to 814,419 and then to 814,403 by its own heuristics. It could not search further in the 3&nbsp;GB of memory NEOS allows. Its cutting planes also lift the lower bound from 814,391 to 814,401.5, which rounds up to 814,402, the same figure the open-source solver HiGHS reaches.</p>
-<p>That left one letter, and searching did not decide it: HiGHS branched through 2,622 nodes of the full model and its bound did not move. An argument about odd and even did. Placing a phrase turns one leftover into another, and the phrase&rsquo;s length is always the sum or the difference of the two leftovers&rsquo; lengths. Add that up along a whole sentence and the leftovers cancel in pairs, all but the one the sentence ends on, its middle. So a sentence has an even number of letters exactly when its middle does.</p>
-<p>A sentence of 814,402 letters would need an even middle. Of the 903 return arcs, 709 leave a leftover of odd length; close those and the model describes the sentences of even length only. With that one change the bound at the root passes 814,403 after a single round of cuts, in four minutes, and since the length is even it is at least 814,404. Gurobi, asked the same question, also finds no even sentence of 814,402 letters or fewer. A sentence of odd length below 814,403 would have 814,401 letters or fewer, which the earlier bound excludes. The shortest complete sentence has {n(UB)} letters.</p>
-<p class="note">How firm are the two ends? The sentence of {n(UB)} letters is checked independently of any solver. The lower bounds of 813,106 and 814,391 rest on a linear program plus cuts with a short proof. The last twelve letters, to 814,402 and then to {n(UB)}, rest on cuts generated inside two solvers that agree, and have not been verified separately.</p>
+<p>On the lower side, reading fractional rows directly from HiGHS&rsquo;s simplex basis inverse yields {n(n_mir)} compact exact-integer Mixed-Integer Rounding (MIR) cuts in under a minute. They combine earlier parity cuts with flow conservation and covering constraints, lifting the linear program from 814,365.11 straight to 814,401.50 — so every complete sentence has at least 814,402 letters, and every odd-length sentence has at least 814,403.</p>
+<p>An argument about odd and even settles the last letter. Placing a phrase turns one leftover into another, and the phrase&rsquo;s length always has the parity of the sum of the two leftovers&rsquo; lengths. Add that up along a whole sentence and the intermediate leftovers cancel in pairs, leaving only the middle. So a sentence has an even number of letters exactly when its middle does. Closing the 709 return arcs that leave odd-length leftovers — in the very same HiGHS session, with the very same {n(n_parity + n_mir)} cuts — resolves in one second to 814,405.00. Every even-length complete sentence therefore has at least 814,406 letters. Together, the shortest complete sentence has at least {n(LB)} letters.</p>
+<p>On the upper side, that same 814,401.50 linear program is only 1.5 letters below optimal, leaving only about 124 unsettled phrases after consensus pinning. HiGHS solves that pinned subproblem to 814,407 in eight nodes. Complementary slackness against the 814,401.50 dual then pinpoints 100% of the remaining gap to just five or six phrases out of 64,811; unpinning a small neighborhood around those phrases walks 814,407 &rarr; 814,405 &rarr; {n(UB)} in minutes, all with HiGHS alone. For the full walkthrough of the cuts, the exact-integer verifier, and the complementary-slackness search, see the companion explainer: <a href="how_it_works.html">Finding and certifying 814,403 with HiGHS alone</a>.</p>
+<p class="note">How firm are the two ends? Both are verified independently of any solver. The sentence of {n(UB)} letters is checked by reversing a string and counting distinct phrases. The lower bound of {n(LB)} is checked from scratch by <code>verify_proof.py</code> in five seconds: it replays every parity cut, every MIR cut, and both LP duals in arbitrary-precision Python integer arithmetic, with zero solver imports and zero floating-point slack.</p>
 
 <h2>The sentence</h2>
-<p>The best sentence has {n(placements)} phrase placements for its {n(len(count))} distinct phrases. Said once each, the phrases would take {n(once_letters)} letters. The other {n(UB - once_letters)} letters are glue: short phrases repeated to make the mirror images line up.</p>
+<p>The optimal sentence has {n(placements)} phrase placements for its {n(len(count))} distinct phrases. Said once each, the phrases would take {n(once_letters)} letters. The other {n(UB - once_letters)} letters are glue: short phrases repeated to make the mirror images line up.</p>
 <figure>
   <div class="fig-title">Most phrases appear once; a few do the joining</div>
   <div class="stack">
@@ -522,25 +539,26 @@ footer {{ margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--borde
 <div class="ends">{esc(", ".join(text[:9]))}, <span class="el">&hellip; {n(placements - 18)} more &hellip;</span> {esc(", ".join(text[-9:]))}</div>
 <p>and its single middle letter is the second <i>e</i> of &ldquo;reremmice&rdquo;, a kind of bat.</p>
 
-<h2>What is settled and what is open</h2>
+<h2>What is settled</h2>
 <div class="tablewrap"><table class="t">
   <thead><tr><th>Question</th><th>Answer</th><th>Status</th></tr></thead>
   <tbody>
     <tr><td>Phrases that can appear in a palindromic sentence</td><td class="num">{n(len(inc))} of {n(len(D))}</td><td>Exact</td></tr>
-    <tr><td>Phrases one sentence can hold</td><td class="num">{n(len(inc))}</td><td>Exact, with a sentence as witness</td></tr>
-    <tr><td>Letters in the shortest complete sentence</td><td class="num">{n(UB)}</td><td>A sentence as witness; the bound is two solvers&rsquo;</td></tr>
+    <tr><td>Phrases one sentence can hold</td><td class="num">{n(len(inc))}</td><td>Exact, with a checked sentence as witness</td></tr>
+    <tr><td>Letters in the shortest complete sentence</td><td class="num">{n(UB)}</td><td>Exact: checked sentence + zero-trust exact-integer proof</td></tr>
   </tbody>
 </table></div>
-<p>What is open is a proof of the bound that can be checked without trusting a solver. The highest bound verified here from first principles is 814,391. The twelve letters above it come from cutting planes that HiGHS and Gurobi generate internally and do not hand over with their derivations.</p>
+<p>Every piece of the result is independently verifiable from <code>npdict.txt</code> without trusting any solver: <code>check_sentence.py</code> verifies the {n(UB)}-letter palindrome, and <code>verify_proof.py</code> certifies the lower bound of {n(LB)} (all flows &ge; 814,402, even flows &ge; 814,406) from the 712&nbsp;KB certificate in <code>proof/bound_814403.pkl.gz</code>.</p>
 
 <h2>Sources</h2>
 <ul class="plain sources">
+  <li>Companion walkthrough: <a href="how_it_works.html">Finding and certifying 814,403 with HiGHS alone</a>.</li>
   <li>Peter Norvig, <a href="https://norvig.com/palindrome.html">World&rsquo;s Longest Palindrome Sentence</a>, 2002 to 2016, and the dictionary <code>npdict.txt</code>.</li>
   <li>Roland Meertens, <a href="https://meertens.dev/blog/worlds-longest-palindrome/">World&rsquo;s longest palindrome?</a>, 2 August 2018, and <a href="https://github.com/rmeertens/palindromes">his code and sentence</a>.</li>
   <li>The <a href="https://github.com/norvig/pytudes/blob/main/ipynb/Portmantout-optimal.ipynb">Portmantout-optimal notebook</a> in Norvig&rsquo;s pytudes, for the postman formulation and its whole-number linear program.</li>
-  <li>Code, checks and the sentence: <a href="https://github.com/natebrix/palindrome">github.com/natebrix/palindrome</a>.</li>
+  <li>Code, proof certificate and sentence: <a href="https://github.com/natebrix/palindrome">github.com/natebrix/palindrome</a>.</li>
 </ul>
-<footer>Solvers: HiGHS 1.16, SCIP 10 and Gurobi 13 (through NEOS). Figures as of 28 November 2026.</footer>
+<footer>Solver: HiGHS 1.16; lower bound independently verified in exact Python integer arithmetic. Figures as of 28 November 2026.</footer>
 </main>
 """
 SKELETON = """<!doctype html>

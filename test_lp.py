@@ -90,7 +90,7 @@ def main():
             better += len(s2) < len(s)
         # parity cuts: still a lower bound, and valid for the flow just built
         fresh, _, _ = L.to_highs(g, cols)
-        rc, found = C.cutting_planes(g, cols, L.Model(fresh), 20, lambda msg: None, exact=5)
+        rc, found = C.cutting_planes(g, cols, L.Model(fresh), 20, lambda msg: None)
         assert r["objective"] - 1e-6 <= rc["objective"] <= best + 1e-6, (d, rc["objective"], best)
         index = C.Index(cols, g.n)
         for Sset, W in found:
